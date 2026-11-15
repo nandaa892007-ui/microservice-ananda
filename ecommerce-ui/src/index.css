@@ -1485,6 +1485,13 @@ tbody tr:last-child td {
   font-weight: 600;
 }
 
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .order-status {
   display: inline-flex;
   align-items: center;

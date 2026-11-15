@@ -2,13 +2,21 @@
 // src/pages/OrdersPage.jsx
 // Riwayat pesanan milik user beserta status dan totalnya.
 
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
-import { getUserOrders } from '../api/orderApi'
+import {
+  getUserOrders,
+  payOrder,
+} from '../api/orderApi'
 import AsyncView from '../components/AsyncView'
 import ProductArt from '../components/ProductArt'
 import { useAsync } from '../hooks/useAsync'
-import { formatDateTime, formatRupiah } from '../utils/format'
+import {
+  describeError,
+  formatDateTime,
+  formatRupiah,
+} from '../utils/format'
 
 const STATUS_MAP = {
   PENDING: { label: 'Menunggu Pembayaran', tone: 'pending' },
@@ -32,6 +40,8 @@ function invoiceNumber(id) {
 }
 
 export default function OrdersPage({ userId }) {
+  const location = useLocation()
+
   const {
     loading,
     data,
@@ -39,12 +49,38 @@ export default function OrdersPage({ userId }) {
     reload,
   } = useAsync(() => getUserOrders(userId), [userId])
 
+  const [actionError, setActionError] = useState(null)
+  const [notice, setNotice] = useState(
+    location.state?.justOrdered
+      ? 'Pesanan berhasil dibuat. Selesaikan pembayaran agar pesanan diproses.'
+      : null,
+  )
+  const [payingId, setPayingId] = useState(null)
+
   const orders = data
     ? [...data].sort(
         (a, b) =>
           new Date(b.created_at) - new Date(a.created_at),
       )
     : []
+
+  // Simulasi pembayaran untuk pesanan yang masih menunggu.
+  async function handlePay(orderId) {
+    setActionError(null)
+    setNotice(null)
+    setPayingId(orderId)
+
+    try {
+      await payOrder(orderId)
+
+      setNotice('Pembayaran berhasil. Pesanan sedang diproses.')
+      reload()
+    } catch (err) {
+      setActionError(err)
+    } finally {
+      setPayingId(null)
+    }
+  }
 
   return (
     <section>
@@ -60,6 +96,16 @@ export default function OrdersPage({ userId }) {
           </span>
         )}
       </div>
+
+      {notice && (
+        <p className="alert alert-success">{notice}</p>
+      )}
+
+      {actionError && (
+        <p className="alert alert-error">
+          {describeError(actionError)}
+        </p>
+      )}
 
       <AsyncView
         loading={loading}
@@ -109,11 +155,26 @@ export default function OrdersPage({ userId }) {
                       </span>
                     </div>
 
-                    <span
-                      className={`order-status ${status.tone}`}
-                    >
-                      {status.label}
-                    </span>
+                    <div className="order-actions">
+                      {order.status === 'PENDING' && (
+                        <button
+                          className="btn btn-primary btn-sm"
+                          type="button"
+                          disabled={payingId === order.id}
+                          onClick={() => handlePay(order.id)}
+                        >
+                          {payingId === order.id
+                            ? 'Memproses…'
+                            : 'Bayar sekarang'}
+                        </button>
+                      )}
+
+                      <span
+                        className={`order-status ${status.tone}`}
+                      >
+                        {status.label}
+                      </span>
+                    </div>
                   </header>
 
                   <ul className="order-items">

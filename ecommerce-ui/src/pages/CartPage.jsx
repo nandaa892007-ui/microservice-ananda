@@ -3,7 +3,7 @@
 // Halaman keranjang dan ringkasan belanja.
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { getCartDetail } from '../api/aggregate'
 
@@ -12,6 +12,8 @@ import {
   removeCartItem,
   updateCartItem,
 } from '../api/cartApi'
+
+import { createOrder } from '../api/orderApi'
 
 import AsyncView from '../components/AsyncView'
 import ProductArt from '../components/ProductArt'
@@ -23,6 +25,8 @@ import {
 } from '../utils/format'
 
 export default function CartPage({ userId }) {
+  const navigate = useNavigate()
+
   const {
     loading,
     data,
@@ -31,6 +35,7 @@ export default function CartPage({ userId }) {
   } = useAsync(() => getCartDetail(userId), [userId])
 
   const [actionError, setActionError] = useState(null)
+  const [placingOrder, setPlacingOrder] = useState(false)
 
   const totalQuantity = data
     ? data.items.reduce((sum, item) => sum + item.quantity, 0)
@@ -45,6 +50,24 @@ export default function CartPage({ userId }) {
       reload()
     } catch (err) {
       setActionError(err)
+    }
+  }
+
+  // Checkout: ubah isi keranjang menjadi pesanan.
+  async function handleCheckout() {
+    setActionError(null)
+    setPlacingOrder(true)
+
+    try {
+      await createOrder(userId)
+
+      navigate('/orders', {
+        state: { justOrdered: true },
+      })
+    } catch (err) {
+      setActionError(err)
+    } finally {
+      setPlacingOrder(false)
     }
   }
 
@@ -225,6 +248,17 @@ export default function CartPage({ userId }) {
                 <span>Total</span>
                 <strong>{formatRupiah(data.totalPrice)}</strong>
               </div>
+
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={placingOrder}
+                onClick={handleCheckout}
+              >
+                {placingOrder
+                  ? 'Memproses pesanan…'
+                  : 'Buat pesanan'}
+              </button>
 
               <Link className="btn btn-secondary" to="/">
                 Lanjut belanja
