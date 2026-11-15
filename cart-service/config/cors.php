@@ -15,7 +15,7 @@ return [
     |
     */
 
-   'paths' => ['carts', 'carts/*'],
+    'paths' => ['carts', 'carts/*'],
 
     'allowed_methods' => ['*'],
 

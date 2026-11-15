@@ -7,13 +7,7 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify
 from app.database import init_db
 from app.routes.review_routes import review_bp
-
 from flask_cors import CORS
-# ...
-def create_app():
-    load_dotenv()
-    app = Flask(__name__)
-    CORS(app)
 
 
 def create_app():
@@ -21,6 +15,7 @@ def create_app():
     load_dotenv()
 
     app = Flask(__name__)
+    CORS(app)
     app.logger.setLevel(logging.INFO)
 
     init_db()

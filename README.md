@@ -42,7 +42,7 @@ Setiap service berjalan di kontainer terpisah dengan basis datanya masing-masing
 
 ## 2. Cara Menjalankan Sistem
 
-Seluruh sistem, termasuk frontend e-commerce, dapat dijalankan sekaligus menggunakan Docker Compose:
+Seluruh sistem dapat dijalankan sekaligus menggunakan Docker Compose:
 
 ```bash
 # 1. Pastikan docker engine aktif
@@ -50,21 +50,10 @@ docker compose up --build
 ```
 
 Setelah proses build selesai, seluruh service dan database akan aktif:
-* E-Commerce Frontend: `http://localhost:5173`
 * Product Service: `http://localhost:3000/products/1`
 * Cart Service: `http://localhost:3001/up`
 * Review Service: `http://localhost:3002/health`
 * Order Service: `http://localhost:3003/health`
-
-Frontend juga dapat dijalankan terpisah untuk pengembangan:
-
-```bash
-cd ecommerce-ui
-npm ci
-npm run dev
-```
-
-Lalu buka `http://localhost:5173`. URL API frontend diatur melalui `ecommerce-ui/.env`.
 
 Untuk menghentikan sistem:
 ```bash

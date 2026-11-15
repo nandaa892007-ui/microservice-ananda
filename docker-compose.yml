@@ -1,15 +1,5 @@
 services:
   # ==========================================
-  # 0. E-Commerce Frontend (Port: 5173)
-  # ==========================================
-  ecommerce-ui:
-    build:
-      context: ./ecommerce-ui
-      dockerfile: Dockerfile
-    ports:
-      - "5173:5173"
-
-  # ==========================================
   # 1. Product Service & MySQL Database (Port: 3000)
   # ==========================================
   product-service:

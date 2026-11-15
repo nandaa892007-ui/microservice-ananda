@@ -1,6 +1,7 @@
+
 // src/api/http.js
-// Pembungkus fetch yang dipakai semua client API: timeout, parsing JSON,
-// dan penyeragaman error menjadi satu bentuk (ApiError).
+// Pembungkus fetch untuk semua service.
+// Menangani timeout, parsing JSON, dan penyeragaman error.
 
 const TIMEOUT_MS = 5000
 
@@ -8,8 +9,8 @@ export class ApiError extends Error {
   constructor(message, { status = 0, errors = null } = {}) {
     super(message)
     this.name = 'ApiError'
-    this.status = status // 0 berarti permintaan tidak sampai ke server
-    this.errors = errors // kesalahan validasi per field (status 422)
+    this.status = status
+    this.errors = errors
   }
 }
 
@@ -28,15 +29,9 @@ export async function request(baseUrl, path, { method = 'GET', body } = {}) {
       signal: controller.signal,
     })
 
-    // Ambil response sebagai teks terlebih dahulu untuk menghindari crash 
-    // jika server mengembalikan HTML (misal: 502 Bad Gateway / 404 Nginx)
-    const text = await response.text()
-    let payload = null
-    try {
-      payload = text ? JSON.parse(text) : null
-    } catch {
-      payload = null
-    }
+    // Coba baca respons sebagai JSON.
+    // Jika respons bukan JSON, payload akan bernilai null.
+    const payload = await response.json().catch(() => null)
 
     if (!response.ok) {
       throw new ApiError(
@@ -44,21 +39,22 @@ export async function request(baseUrl, path, { method = 'GET', body } = {}) {
         {
           status: response.status,
           errors: payload?.errors ?? null,
-        }
+        },
       )
     }
 
     return payload
   } catch (error) {
-    if (error instanceof ApiError) throw error
-
-    // Tangani error ketika request dibatalkan karena timeout
-    if (error.name === 'AbortError') {
-      throw new ApiError('Server terlalu lama menjawab', { status: 408 })
+    if (error instanceof ApiError) {
+      throw error
     }
 
-    // fetch melempar error untuk kegagalan jaringan / diblokir CORS
-    throw new ApiError('Tidak dapat terhubung ke server', { status: 0 })
+    if (error.name === 'AbortError') {
+      throw new ApiError('Server terlalu lama menjawab')
+    }
+
+    // Termasuk kegagalan jaringan dan permintaan yang diblokir CORS.
+    throw new ApiError('Tidak dapat terhubung ke server')
   } finally {
     clearTimeout(timer)
   }
