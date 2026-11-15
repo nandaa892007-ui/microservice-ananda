@@ -13,7 +13,7 @@ export default function ProductArt({
   className = '',
 }) {
   const tone = Math.abs(Number(id) || 0) % TONE_COUNT
-  const initial = name.trim().charAt(0).toUpperCase() || '✦'
+  const initial = name.trim().charAt(0).toUpperCase() || ''
   const src = productImageSrc(image)
 
   return (
@@ -40,8 +40,6 @@ export default function ProductArt({
           }}
         />
       )}
-
-      <span className="art-spark">✦</span>
     </div>
   )
 }

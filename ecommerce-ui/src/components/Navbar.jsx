@@ -15,7 +15,6 @@ export default function Navbar({ userId, onUserChange }) {
           to="/"
           aria-label="Toko Online, kembali ke beranda"
         >
-          <span className="brand-mark" aria-hidden="true">✦</span>
           <span className="brand-text">
             Toko <em>Online</em>
           </span>
@@ -28,6 +27,10 @@ export default function Navbar({ userId, onUserChange }) {
 
           <NavLink to="/cart">
             Keranjang
+          </NavLink>
+
+          <NavLink to="/orders">
+            Pesanan
           </NavLink>
         </nav>
 
