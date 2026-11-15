@@ -8,6 +8,13 @@ from flask import Flask, jsonify
 from app.database import init_db
 from app.routes.review_routes import review_bp
 
+from flask_cors import CORS
+# ...
+def create_app():
+    load_dotenv()
+    app = Flask(__name__)
+    CORS(app)
+
 
 def create_app():
     # .env dibaca lebih dulu supaya FLASK_DEBUG sudah terbaca saat Flask dibuat.

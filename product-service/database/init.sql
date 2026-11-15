@@ -9,4 +9,4 @@ CREATE TABLE IF NOT EXISTS products (
 
 INSERT INTO products (name, description, price, stock, image) 
 VALUES 
-('Keyboard Mekanik', 'Keyboard mechanical dengan RGB', 750000, 10, 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADU1EQVR42mNkYPhfDwAChWGA60e6kgAAAABJRU5BrkJggg==');
+('Keyboard Mekanik', 'Keyboard mechanical dengan RGB', 750000.00, 10, 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADU1EQVR42mNkYPhfDwAChWGA60e6kgAAAABJRU5BrkJggg==');
