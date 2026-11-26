@@ -31,7 +31,7 @@ export default function Navbar({ userId, onUserChange }) {
 
           <NavLink to="/orders">
             Pesanan
-          </NavLink>
+          </NavLink>     
         </nav>
 
         <label className="user">

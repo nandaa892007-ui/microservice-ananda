@@ -11,7 +11,7 @@ export const getCart = (userId) =>
   request(BASE_URL, `/carts/${userId}`).then((res) => res.data)
 
 // Menambahkan produk ke keranjang.
-export const addToCart = (userId, productId, quantity) =>
+export const addToCart = (userId, productId, quantity) => 
   request(BASE_URL, '/carts', {
     method: 'POST',
     body: {
