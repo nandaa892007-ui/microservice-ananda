@@ -1,16 +1,15 @@
-
 // src/components/ReviewForm.jsx
 // Formulir untuk mengirim review ke review-service.
 
 import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { createReview } from '../api/reviewApi'
+import { useAuth } from '../auth/AuthContext'
 import { describeError } from '../utils/format'
 
-export default function ReviewForm({
-  productId,
-  userId,
-  onCreated,
-}) {
+export default function ReviewForm({ productId, onCreated }) {
+  const { user } = useAuth()
+  const location = useLocation()
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -25,7 +24,7 @@ export default function ReviewForm({
     try {
       await createReview({
         productId,
-        userId,
+        userId: user.id,
         rating,
         comment,
       })
@@ -39,13 +38,22 @@ export default function ReviewForm({
     }
   }
 
+  // Review hanya bisa ditulis oleh user yang sudah login.
+  if (!user) {
+    return (
+      <p className="muted">
+        <Link to="/login" state={{ from: location.pathname }}>
+          Masuk
+        </Link>{' '}
+        untuk menulis review.
+      </p>
+    )
+  }
+
   return (
     <form className="form" onSubmit={handleSubmit}>
       <div className="form-heading">
-        <h3>Tulis review</h3>
-        <p className="muted">
-          Bagikan pengalamanmu sebagai user {userId}.
-        </p>
+        <h3>Tulis review sebagai {user.name}</h3>
       </div>
 
       <label>

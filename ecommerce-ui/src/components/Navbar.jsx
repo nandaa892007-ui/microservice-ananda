@@ -1,12 +1,12 @@
-
 // src/components/Navbar.jsx
-// Navigasi dan pemilih user.
+// Menu navigasi, nama user yang sedang login, dan tombol keluar.
 
 import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 
-const USERS = [1, 2, 3, 4, 5]
+export default function Navbar() {
+  const { user, logout } = useAuth()
 
-export default function Navbar({ userId, onUserChange }) {
   return (
     <header className="navbar">
       <div className="navbar-inner">
@@ -25,32 +25,30 @@ export default function Navbar({ userId, onUserChange }) {
             Produk
           </NavLink>
 
-          <NavLink to="/cart">
-            Keranjang
-          </NavLink>
+          <NavLink to="/cart">Keranjang</NavLink>
 
-          <NavLink to="/orders">
-            Pesanan
-          </NavLink>     
+          <NavLink to="/orders">Pesanan</NavLink>
         </nav>
 
-        <label className="user">
-          <span className="user-label">User ID</span>
-
-          <select
-            value={userId}
-            aria-label="Pilih user"
-            onChange={(e) =>
-              onUserChange(Number(e.target.value))
-            }
-          >
-            {USERS.map((id) => (
-              <option key={id} value={id}>
-                User {id}
-              </option>
-            ))}
-          </select>
-        </label>
+        {user ? (
+          <div className="user">
+            <span>
+              {user.name}
+              {user.role === 'admin' && ' (admin)'}
+            </span>
+            <button
+              className="btn btn-secondary btn-sm"
+              type="button"
+              onClick={logout}
+            >
+              Keluar
+            </button>
+          </div>
+        ) : (
+          <NavLink className="btn btn-primary btn-sm" to="/login">
+            Masuk
+          </NavLink>
+        )}
       </div>
     </header>
   )

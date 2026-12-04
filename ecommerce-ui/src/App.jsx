@@ -1,62 +1,44 @@
-
 // src/App.jsx
-// Kerangka utama aplikasi dan routing.
+// Kerangka aplikasi: navigasi dan peta halaman (routes).
 
-import { useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
-
+import AuthProvider from './auth/AuthProvider'
 import Navbar from './components/Navbar'
-
+import RequireAuth from './components/RequireAuth'
 import CartPage from './pages/CartPage'
+import LoginPage from './pages/LoginPage'
 import OrdersPage from './pages/OrdersPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductListPage from './pages/ProductListPage'
 
 export default function App() {
-  const [userId, setUserId] = useState(
-    () => Number(localStorage.getItem('userId')) || 1,
-  )
-
-  function changeUser(value) {
-    setUserId(value)
-    localStorage.setItem('userId', String(value))
-  }
-
   return (
-    <>
-      <Navbar
-        userId={userId}
-        onUserChange={changeUser}
-      />
-
+    <AuthProvider>
+      <Navbar />
       <main className="container">
         <Routes>
-          <Route
-            path="/"
-            element={<ProductListPage />}
-          />
-
-          <Route
-            path="/products/:id"
-            element={<ProductDetailPage userId={userId} />}
-          />
-
+          <Route path="/" element={<ProductListPage />} />
+          <Route path="/products/:id" element={<ProductDetailPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route
             path="/cart"
-            element={<CartPage userId={userId} />}
+            element={
+              <RequireAuth>
+                <CartPage />
+              </RequireAuth>
+            }
           />
-
           <Route
             path="/orders"
-            element={<OrdersPage userId={userId} />}
+            element={
+              <RequireAuth>
+                <OrdersPage />
+              </RequireAuth>
+            }
           />
-
-          <Route
-            path="*"
-            element={<p>Halaman tidak ditemukan.</p>}
-          />
+          <Route path="*" element={<p>Halaman tidak ditemukan.</p>} />
         </Routes>
       </main>
-    </>
+    </AuthProvider>
   )
 }

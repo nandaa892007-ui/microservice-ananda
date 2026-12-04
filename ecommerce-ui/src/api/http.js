@@ -1,7 +1,7 @@
-
 // src/api/http.js
-// Pembungkus fetch untuk semua service.
-// Menangani timeout, parsing JSON, dan penyeragaman error.
+// Pembungkus fetch yang dipakai semua client API: token login, timeout, parsing JSON,
+// dan penyeragaman error menjadi satu bentuk (ApiError).
+import { tokenStore } from '../auth/tokenStore'
 
 const TIMEOUT_MS = 5000
 
@@ -14,9 +14,16 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(baseUrl, path, { method = 'GET', body } = {}) {
+let unauthorizedHandler = null
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler
+}
+
+export async function request(baseUrl, path, { method = 'GET', body, auth = true } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const token = auth ? tokenStore.get() : null
 
   try {
     const response = await fetch(`${baseUrl}${path}`, {
@@ -24,36 +31,27 @@ export async function request(baseUrl, path, { method = 'GET', body } = {}) {
       headers: {
         Accept: 'application/json',
         ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     })
 
-    // Coba baca respons sebagai JSON.
-    // Jika respons bukan JSON, payload akan bernilai null.
     const payload = await response.json().catch(() => null)
 
+    if (response.status === 401 && token) unauthorizedHandler?.()
+
     if (!response.ok) {
-      throw new ApiError(
-        payload?.message ?? `Permintaan gagal (${response.status})`,
-        {
-          status: response.status,
-          errors: payload?.errors ?? null,
-        },
-      )
+      throw new ApiError(payload?.message ?? `Permintaan gagal (${response.status})`, {
+        status: response.status,
+        errors: payload?.errors ?? null,
+      })
     }
 
     return payload
   } catch (error) {
-    if (error instanceof ApiError) {
-      throw error
-    }
-
-    if (error.name === 'AbortError') {
-      throw new ApiError('Server terlalu lama menjawab')
-    }
-
-    // Termasuk kegagalan jaringan dan permintaan yang diblokir CORS.
+    if (error instanceof ApiError) throw error
+    if (error.name === 'AbortError') throw new ApiError('Server terlalu lama menjawab')
     throw new ApiError('Tidak dapat terhubung ke server')
   } finally {
     clearTimeout(timer)

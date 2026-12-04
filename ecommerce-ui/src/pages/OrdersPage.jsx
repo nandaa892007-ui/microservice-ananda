@@ -9,6 +9,7 @@ import {
   getUserOrders,
   payOrder,
 } from '../api/orderApi'
+import { useAuth } from '../auth/AuthContext'
 import AsyncView from '../components/AsyncView'
 import ProductArt from '../components/ProductArt'
 import { useAsync } from '../hooks/useAsync'
@@ -39,7 +40,9 @@ function invoiceNumber(id) {
   return `INV-${String(id).padStart(6, '0')}`
 }
 
-export default function OrdersPage({ userId }) {
+export default function OrdersPage() {
+  const { user } = useAuth()
+  const userId = user.id // halaman ini hanya bisa dibuka setelah login (lihat RequireAuth)
   const location = useLocation()
 
   const {

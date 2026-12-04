@@ -15,6 +15,7 @@ import {
 
 import { createOrder } from '../api/orderApi'
 
+import { useAuth } from '../auth/AuthContext'
 import AsyncView from '../components/AsyncView'
 import ProductArt from '../components/ProductArt'
 import { useAsync } from '../hooks/useAsync'
@@ -24,7 +25,9 @@ import {
   formatRupiah,
 } from '../utils/format'
 
-export default function CartPage({ userId }) {
+export default function CartPage() {
+  const { user } = useAuth()
+  const userId = user.id // halaman ini hanya bisa dibuka setelah login (lihat RequireAuth)
   const navigate = useNavigate()
 
   const {

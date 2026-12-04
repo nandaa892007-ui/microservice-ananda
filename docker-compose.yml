@@ -6,8 +6,6 @@ services:
     build:
       context: ./product-service
       dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
     environment:
       - DB_HOST=product-db
       - DB_USER=appuser
@@ -24,8 +22,6 @@ services:
       - MYSQL_USER=appuser
       - MYSQL_PASSWORD=apppassword
       - MYSQL_ROOT_PASSWORD=rootpassword
-    ports:
-      - "3306:3306"
     volumes:
       - product-db-data:/var/lib/mysql
       - ./product-service/database/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -43,8 +39,6 @@ services:
     build:
       context: ./cart-service
       dockerfile: Dockerfile
-    ports:
-      - "3001:3001"
     environment:
       - DB_CONNECTION=pgsql
       - DB_HOST=cart-db
@@ -64,8 +58,6 @@ services:
       - POSTGRES_DB=cartdb
       - POSTGRES_USER=appuser
       - POSTGRES_PASSWORD=apppassword
-    ports:
-      - "5432:5432"
     volumes:
       - cart-db-data:/var/lib/postgresql/data
     healthcheck:
@@ -81,8 +73,6 @@ services:
     build:
       context: ./review-service
       dockerfile: Dockerfile
-    ports:
-      - "3002:3002"
     environment:
       - HOST=0.0.0.0
       - PORT=3002
@@ -101,8 +91,6 @@ services:
     environment:
       - MONGO_INITDB_ROOT_USERNAME=appuser
       - MONGO_INITDB_ROOT_PASSWORD=apppassword
-    ports:
-      - "27017:27017"
     volumes:
       - review-db-data:/data/db
     healthcheck:
@@ -119,8 +107,6 @@ services:
     build:
       context: ./order-service
       dockerfile: Dockerfile
-    ports:
-      - "3003:3003"
     environment:
       - APP_NAME=order-service
       - APP_ENV=local
@@ -152,8 +138,6 @@ services:
       - MYSQL_USER=appuser
       - MYSQL_PASSWORD=apppassword
       - MYSQL_ROOT_PASSWORD=rootpassword
-    ports:
-      - "3307:3306"
     volumes:
       - order-db-data:/var/lib/mysql
     healthcheck:
@@ -175,6 +159,7 @@ services:
       - CART_URL=http://cart-service:3001
       - REVIEW_URL=http://review-service:3002
       - ORDER_URL=http://order-service:3003
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET belum diisi di file .env}
     depends_on:
       - product-service
       - cart-service
