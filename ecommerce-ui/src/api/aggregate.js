@@ -1,53 +1,42 @@
-
- // src/api/aggregate.js
-// Menggabungkan data dari beberapa service di frontend.
+// src/api/aggregate.js
+// Penggabungan data katalog dilakukan di gateway lewat /catalog.
 
 import { getCart } from './cartApi'
-import { getProduct, getProducts } from './productApi'
+import { request } from './http'
+import { getProduct } from './productApi'
 import { getProductReviews } from './reviewApi'
 
-// Daftar produk beserta rating.
+const PRODUCT_URL = import.meta.env.VITE_PRODUCT_URL || 'http://localhost:8080'
+
+// Daftar produk beserta ringkasan rating dari gateway /catalog.
+// meta.stale: daftar produk berasal dari cadangan.
+// meta.degraded: daftar service yang sedang bermasalah (mis. ['review-service']).
 export async function getProductsWithRating() {
-  const products = await getProducts()
-
-  return Promise.all(
-    products.map(async (product) => {
-      try {
-        const { summary } = await getProductReviews(product.id)
-
-        return {
-          ...product,
-          rating: summary,
-        }
-      } catch {
-        // Jika review-service gagal, produk tetap ditampilkan.
-        return {
-          ...product,
-          rating: null,
-        }
-      }
-    }),
-  )
+  const res = await request(PRODUCT_URL, '/catalog')
+  const meta = res.meta ?? {
+    stale: Boolean(res.stale),
+    degraded: Array.isArray(res.degraded) ? res.degraded : [],
+  }
+  return {
+    products: res.data ?? [],
+    meta,
+  }
 }
 
-// Detail produk beserta review.
+// Detail produk beserta review. Produk wajib ada, review boleh gagal.
 export async function getProductDetail(productId) {
   const [productResult, reviewResult] = await Promise.allSettled([
     getProduct(productId),
     getProductReviews(productId),
   ])
 
-  // Produk wajib berhasil dimuat.
   if (productResult.status === 'rejected') {
     throw productResult.reason
   }
 
   return {
     product: productResult.value,
-    reviews:
-      reviewResult.status === 'fulfilled'
-        ? reviewResult.value
-        : null,
+    reviews: reviewResult.status === 'fulfilled' ? reviewResult.value : null,
   }
 }
 
@@ -59,32 +48,18 @@ export async function getCartDetail(userId) {
     cart.items.map(async (item) => {
       try {
         const product = await getProduct(item.product_id)
-
-        return {
-          ...item,
-          product,
-        }
+        return { ...item, product }
       } catch {
         // Produk tidak ditemukan atau Product Service gagal.
-        return {
-          ...item,
-          product: null,
-        }
+        return { ...item, product: null }
       }
     }),
   )
 
   const totalPrice = items.reduce(
-    (sum, item) =>
-      sum +
-      (item.product
-        ? Number(item.product.price) * item.quantity
-        : 0),
+    (sum, item) => sum + (item.product ? Number(item.product.price) * item.quantity : 0),
     0,
   )
 
-  return {
-    items,
-    totalPrice,
-  }
+  return { items, totalPrice }
 }

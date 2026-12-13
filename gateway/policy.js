@@ -12,9 +12,11 @@ const rules = [
   // Siapa saja boleh membaca katalog dan review
   { methods: READ, path: /^\/products(\/\d+)?$/, access: 'public' },
   { methods: READ, path: /^\/reviews\/product\/\d+$/, access: 'public' },
+  { methods: READ, path: /^\/catalog$/, access: 'public' },
 
-  // Mengubah produk khusus admin
+  // Mengubah produk & melihat status circuit breaker khusus admin
   { methods: WRITE, path: /^\/products(\/\d+)?$/, access: 'admin' },
+  { methods: READ, path: /^\/health\/circuits$/, access: 'admin' },
 
   // Harus login, dan datanya harus milik sendiri
   { methods: ['POST'], path: /^\/reviews$/, access: 'login', ownerInBody: 'user_id' },

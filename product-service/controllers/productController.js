@@ -98,5 +98,17 @@ exports.updateProduct = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: 'Internal Server Error', error: error.message });
     }
-}
+};
+
+exports.deleteProduct = async (req, res) => {
+    try {
+        const affectedRows = await ProductModel.delete(req.params.id);
+        if (affectedRows === 0) {
+            return res.status(404).json({ message: 'Produk tidak ditemukan' });
+        }
+        return res.status(200).json({ message: 'Produk berhasil dihapus' });
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+};
 

@@ -1676,6 +1676,13 @@ tbody tr:last-child td {
 .alert-info {
   background: #e0e7ff;
   color: #3730a3;
+  border-color: #c7d2fe;
+}
+
+.alert-warning {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
 }
 
 .loading-state {

@@ -4,7 +4,7 @@
 
 import { request } from './http'
 
-const BASE_URL = import.meta.env.VITE_REVIEW_URL
+const BASE_URL = import.meta.env.VITE_REVIEW_URL || 'http://localhost:8080'
 
 // Mengambil semua review berdasarkan ID produk.
 export const getProductReviews = (productId) =>

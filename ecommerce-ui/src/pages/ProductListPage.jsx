@@ -1,6 +1,5 @@
-
 // src/pages/ProductListPage.jsx
-// Halaman daftar produk dan rating.
+// Halaman daftar produk dan rating beserta indikator fallback (stale / degraded).
 
 import { Link } from 'react-router-dom'
 
@@ -24,9 +23,9 @@ export default function ProductListPage() {
     reload,
   } = useAsync(getProductsWithRating)
 
-  const featured = data
-    ? data.slice(0, HERO_TILES.length)
-    : []
+  const products = data?.products ?? []
+  const meta = data?.meta ?? { stale: false, degraded: [] }
+  const featured = products.slice(0, HERO_TILES.length)
 
   return (
     <section>
@@ -61,7 +60,7 @@ export default function ProductListPage() {
 
           <div className="hero-stats">
             <span>
-              <strong>{data ? data.length : '—'}</strong>
+              <strong>{data ? products.length : '—'}</strong>
               produk pilihan
             </span>
 
@@ -122,7 +121,7 @@ export default function ProductListPage() {
 
         {data && (
           <span className="count-badge">
-            {data.length} produk
+            {products.length} produk
           </span>
         )}
       </div>
@@ -132,15 +131,31 @@ export default function ProductListPage() {
         error={error}
         onRetry={reload}
       >
-        {data && data.length === 0 && (
+        {data && meta.stale && (
+          <div className="alert alert-warning" role="status" style={{ marginBottom: '1rem' }}>
+            <p>
+              Menampilkan data cadangan terakhir yang tersimpan karena layanan produk sedang bermasalah. Stok dan harga mungkin belum yang terbaru.
+            </p>
+          </div>
+        )}
+
+        {data && meta.degraded?.length > 0 && (
+          <div className="alert alert-info" role="status" style={{ marginBottom: '1rem' }}>
+            <p>
+              Sebagian fitur sedang terbatas ({meta.degraded.join(', ')} tidak merespons). Rating produk untuk sementara tidak tersedia.
+            </p>
+          </div>
+        )}
+
+        {data && products.length === 0 && (
           <p className="muted">
             Belum ada produk yang tersedia.
           </p>
         )}
 
-        {data && data.length > 0 && (
+        {data && products.length > 0 && (
           <div className="grid">
-            {data.map((product) => (
+            {products.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}

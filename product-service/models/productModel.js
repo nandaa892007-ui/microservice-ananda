@@ -27,7 +27,12 @@ const ProductModel = {
         [name, description, price, stock, image, id]
     );
     return result.affectedRows;
-}
+  },
+
+  delete: async (id) => {
+    const [result] = await db.query('DELETE FROM products WHERE id = ?', [id]);
+    return result.affectedRows;
+  }
 };
 
 module.exports = ProductModel;

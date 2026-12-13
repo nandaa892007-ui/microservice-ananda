@@ -6,6 +6,8 @@ services:
     build:
       context: ./product-service
       dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
     environment:
       - DB_HOST=product-db
       - DB_USER=appuser
@@ -39,6 +41,8 @@ services:
     build:
       context: ./cart-service
       dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
     environment:
       - DB_CONNECTION=pgsql
       - DB_HOST=cart-db
@@ -73,6 +77,8 @@ services:
     build:
       context: ./review-service
       dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
     environment:
       - HOST=0.0.0.0
       - PORT=3002
@@ -107,6 +113,8 @@ services:
     build:
       context: ./order-service
       dockerfile: Dockerfile
+    ports:
+      - "3003:3003"
     environment:
       - APP_NAME=order-service
       - APP_ENV=local
@@ -155,11 +163,20 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - PRODUCT_URL=http://product-service:3000
-      - CART_URL=http://cart-service:3001
-      - REVIEW_URL=http://review-service:3002
-      - ORDER_URL=http://order-service:3003
+      - PRODUCT_URL=${PRODUCT_URL:-http://product-service:3000}
+      - CART_URL=${CART_URL:-http://cart-service:3001}
+      - REVIEW_URL=${REVIEW_URL:-http://review-service:3002}
+      - ORDER_URL=${ORDER_URL:-http://order-service:3003}
       - JWT_SECRET=${JWT_SECRET:?JWT_SECRET belum diisi di file .env}
+      - PROXY_TIMEOUT_MS=${PROXY_TIMEOUT_MS:-3000}
+      - UPSTREAM_TIMEOUT_MS=${UPSTREAM_TIMEOUT_MS:-800}
+      - UPSTREAM_RETRIES=${UPSTREAM_RETRIES:-2}
+      - RETRY_BASE_MS=${RETRY_BASE_MS:-100}
+      - RETRY_CAP_MS=${RETRY_CAP_MS:-1000}
+      - REQUEST_BUDGET_MS=${REQUEST_BUDGET_MS:-2500}
+      - BREAKER_THRESHOLD=${BREAKER_THRESHOLD:-5}
+      - BREAKER_RESET_MS=${BREAKER_RESET_MS:-10000}
+      - STALE_MAX_MS=${STALE_MAX_MS:-600000}
     depends_on:
       - product-service
       - cart-service

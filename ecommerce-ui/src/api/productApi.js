@@ -4,7 +4,7 @@
 
 import { request } from './http'
 
-const BASE_URL = import.meta.env.VITE_PRODUCT_URL
+const BASE_URL = import.meta.env.VITE_PRODUCT_URL || 'http://localhost:8080'
 
 // Mengambil seluruh produk.
 export const getProducts = () =>

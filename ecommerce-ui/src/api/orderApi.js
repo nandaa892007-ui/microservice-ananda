@@ -4,7 +4,7 @@
 
 import { request } from './http'
 
-const BASE_URL = import.meta.env.VITE_ORDER_URL
+const BASE_URL = import.meta.env.VITE_ORDER_URL || 'http://localhost:8080'
 
 // Mengambil daftar pesanan milik user (terbaru di atas).
 export const getUserOrders = (userId) =>

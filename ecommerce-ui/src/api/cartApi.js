@@ -4,7 +4,7 @@
 
 import { request } from './http'
 
-const BASE_URL = import.meta.env.VITE_CART_URL
+const BASE_URL = import.meta.env.VITE_CART_URL || 'http://localhost:8080'
 
 // Mengambil keranjang berdasarkan user ID.
 export const getCart = (userId) =>
