@@ -13,6 +13,7 @@ services:
       - DB_USER=appuser
       - DB_PASSWORD=apppassword
       - DB_NAME=productdb
+      - LOG_LEVEL=${LOG_LEVEL:-info}
     depends_on:
       product-db:
         condition: service_healthy
@@ -51,6 +52,8 @@ services:
       - DB_USERNAME=appuser
       - DB_PASSWORD=apppassword
       - LOG_CHANNEL=stderr
+      - 'LOG_STDERR_FORMATTER=\Monolog\Formatter\JsonFormatter'
+      - LOG_LEVEL=${LOG_LEVEL:-info}
       - PRODUCT_SERVICE_URL=http://product-service:3000
     depends_on:
       cart-db:
@@ -86,6 +89,7 @@ services:
       - MONGO_URI=mongodb://appuser:apppassword@review-db:27017/?authSource=admin
       - MONGO_DB_NAME=reviewdb
       - PRODUCT_SERVICE_URL=http://product-service:3000
+      - LOG_LEVEL=${LOG_LEVEL:-info}
     depends_on:
       review-db:
         condition: service_healthy
@@ -122,6 +126,8 @@ services:
       - APP_DEBUG=true
       - APP_URL=http://localhost:3003
       - LOG_CHANNEL=stderr
+      - 'LOG_STDERR_FORMATTER=\Monolog\Formatter\JsonFormatter'
+      - LOG_LEVEL=${LOG_LEVEL:-info}
       - DB_CONNECTION=mysql
       - DB_HOST=order-db
       - DB_PORT=3306
@@ -177,6 +183,7 @@ services:
       - BREAKER_THRESHOLD=${BREAKER_THRESHOLD:-5}
       - BREAKER_RESET_MS=${BREAKER_RESET_MS:-10000}
       - STALE_MAX_MS=${STALE_MAX_MS:-600000}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
     depends_on:
       - product-service
       - cart-service

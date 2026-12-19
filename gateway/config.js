@@ -1,4 +1,5 @@
-// gateway/config.js
+// config.js
+// Semua angka pengaturan ada di satu tempat, dan bisa diubah lewat environment variable.
 function number(name, fallback) {
   const raw = process.env[name]
   if (raw === undefined || raw === '') return fallback
@@ -9,6 +10,10 @@ function number(name, fallback) {
 export const config = {
   port: number('PORT', 8080),
 
+  // Catatan paling rendah yang ditulis: debug, info, warn, atau error.
+  logLevel: process.env.LOG_LEVEL ?? 'info',
+
+  // Alamat service. Kuncinya dipakai oleh proxy, breaker, dan pesan error.
   services: {
     product: { name: 'product-service', url: process.env.PRODUCT_URL ?? 'http://localhost:3000' },
     cart: { name: 'cart-service', url: process.env.CART_URL ?? 'http://localhost:3001' },

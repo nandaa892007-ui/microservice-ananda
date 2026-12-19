@@ -30,7 +30,10 @@ class CartServiceClient
         $url = "{$this->baseUrl}/carts/{$userId}";
 
         try {
-            $response = Http::timeout($this->timeout)->get($url);
+            // ID request ikut ke cart-service. Kosong kalau tidak sedang melayani request.
+            $response = Http::withHeaders(
+                array_filter(['X-Request-Id' => request()?->attributes->get('request_id')])
+            )->timeout($this->timeout)->get($url);
 
             if ($response->successful()) {
                 return $response->json('data') ?? [];
@@ -68,7 +71,10 @@ class CartServiceClient
         $url = "{$this->baseUrl}/carts/{$userId}";
 
         try {
-            $response = Http::timeout($this->timeout)->delete($url);
+            // ID request ikut ke cart-service. Kosong kalau tidak sedang melayani request.
+            $response = Http::withHeaders(
+                array_filter(['X-Request-Id' => request()?->attributes->get('request_id')])
+            )->timeout($this->timeout)->delete($url);
 
             if ($response->successful()) {
                 Log::info("Keranjang user {$userId} berhasil dikosongkan");

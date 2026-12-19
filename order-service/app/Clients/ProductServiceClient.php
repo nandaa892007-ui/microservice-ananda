@@ -30,7 +30,10 @@ class ProductServiceClient
         $url = "{$this->baseUrl}/products/{$productId}";
 
         try {
-            $response = Http::timeout($this->timeout)->get($url);
+            // ID request ikut ke product-service. Kosong kalau tidak sedang melayani request.
+            $response = Http::withHeaders(
+                array_filter(['X-Request-Id' => request()?->attributes->get('request_id')])
+            )->timeout($this->timeout)->get($url);
 
             if ($response->status() === 404) {
                 return null;

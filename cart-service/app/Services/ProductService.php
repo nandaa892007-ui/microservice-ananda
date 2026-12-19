@@ -13,7 +13,10 @@ class ProductService
         try {
             // Perbaiki penggabungan URL dan hilangkan double Http::get()
             $baseUrl = rtrim(config('services.product.url'), '/');
-            $response = Http::get("{$baseUrl}/products/{$productId}");
+            // ID request ikut ke product-service. Kosong kalau tidak sedang melayani request.
+            $response = Http::withHeaders(
+                array_filter(['X-Request-Id' => request()?->attributes->get('request_id')])
+            )->get("{$baseUrl}/products/{$productId}");
 
             if ($response->successful() && isset($response['data'])) {
                 return $response['data'];

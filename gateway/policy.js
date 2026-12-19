@@ -14,9 +14,11 @@ const rules = [
   { methods: READ, path: /^\/reviews\/product\/\d+$/, access: 'public' },
   { methods: READ, path: /^\/catalog$/, access: 'public' },
 
-  // Mengubah produk & melihat status circuit breaker khusus admin
+  // Mengubah produk & melihat status circuit breaker / metrics / stats khusus admin
   { methods: WRITE, path: /^\/products(\/\d+)?$/, access: 'admin' },
   { methods: READ, path: /^\/health\/circuits$/, access: 'admin' },
+  { methods: READ, path: /^\/metrics$/, access: 'admin' },
+  { methods: READ, path: /^\/health\/stats$/, access: 'admin' },
 
   // Harus login, dan datanya harus milik sendiri
   { methods: ['POST'], path: /^\/reviews$/, access: 'login', ownerInBody: 'user_id' },
